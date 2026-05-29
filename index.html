@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision Tree Pemilihan Uji Statistik | FK UPNVJ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #1E40AF;
+  --primary-light: #DBEAFE;
+  --primary-hover: #1E3A8A;
+  --accent: #059669;
+  --accent-light: #D1FAE5;
+  --accent-dark: #047857;
+  --result-bg: #F0FDF4;
+  --result-border: #22C55E;
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --text: #1E293B;
+  --text-secondary: #64748B;
+  --border: #E2E8F0;
+  --hint: #475569;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.03);
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 32px 16px 24px;
+}
+.header-icon {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+.header h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: -0.5px;
+  line-height: 1.3;
+}
+.header .subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+  background: var(--card);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  min-height: 40px;
+  box-shadow: var(--shadow);
+}
+.breadcrumb:empty { display: none; }
+.bc-item {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+  padding: 3px 10px;
+  border-radius: 6px;
+  transition: background 0.15s;
+  user-select: none;
+}
+.bc-item:hover { background: var(--primary-light); }
+.bc-item.active {
+  background: var(--primary);
+  color: #fff;
+  cursor: default;
+}
+.bc-sep {
+  color: var(--border);
+  font-size: 10px;
+  user-select: none;
+}
+
+/* Question Card */
+.question-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  animation: fadeUp 0.3s ease;
+}
+.q-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.q-text {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.45;
+  margin-bottom: 20px;
+}
+
+/* Option Buttons */
+.option-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.4;
+}
+.option-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.option-btn:active { transform: translateY(0); }
+.option-hint {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--hint);
+  margin-top: 6px;
+  line-height: 1.55;
+}
+
+/* Result Card */
+.result-card {
+  background: var(--result-bg);
+  border: 2px solid var(--result-border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  animation: fadeUp 0.3s ease;
+}
+.r-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.r-name {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  margin-bottom: 14px;
+}
+.r-desc {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #BBF7D0;
+}
+.contoh-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+.contoh-item {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+  padding: 10px 14px;
+  background: #fff;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  border-left: 3px solid var(--accent);
+}
+.contoh-num {
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 4px;
+}
+
+/* Reset Button */
+.reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 22px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-top: 8px;
+}
+.reset-btn:hover { background: var(--primary-hover); }
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 24px 16px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border);
+  margin-top: 32px;
+  line-height: 1.6;
+}
+
+/* Animation */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile tweaks */
+@media (max-width: 480px) {
+  .container { padding: 12px; }
+  .header h1 { font-size: 19px; }
+  .q-text { font-size: 16px; }
+  .r-name { font-size: 19px; }
+  .question-card, .result-card { padding: 18px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="header-icon">🧪</div>
+    <h1>Decision Tree Pemilihan Uji Statistik</h1>
+    <div class="subtitle">Media Pembelajaran Interaktif · FK UPNVJ</div>
+  </div>
+
+  <div class="breadcrumb" id="breadcrumb"></div>
+  <div id="main"></div>
+
+  <div class="footer">
+    Dikembangkan oleh Syarif Rahman Hasibuan, SKM, MKM<br>
+    Fakultas Kedokteran UPNVJ · Rancangan Aktualisasi Latsar CPNS 2026
+  </div>
+</div>
+
+<script>
+const N = {
+root: {
+  label: "Tujuan Penelitian",
+  question: "Apa tujuan analisis statistik Anda?",
+  options: [
+    ["Uji Beda / Komparasi", "beda", "Ingin membandingkan nilai atau proporsi antar dua atau lebih kelompok. Contoh: apakah tekanan darah kelompok A berbeda dari kelompok B?"],
+    ["Uji Hubungan / Asosiasi", "hubungan", "Ingin mengetahui apakah dua variabel saling berkaitan, dan seberapa kuat kaitannya. Contoh: apakah ada hubungan antara merokok dan kejadian asma?"],
+    ["Uji Pengaruh / Prediksi", "prediksi", "Ingin memprediksi nilai variabel dependen berdasarkan variabel independen, atau mengetahui seberapa besar pengaruhnya. Contoh: apakah lama olahraga dapat memprediksi tekanan darah?"]
+  ]
+},
+beda: {
+  label: "Variabel Dependen (Komparasi)",
+  question: "Apa skala ukur variabel dependen Anda?",
+  options: [
+    ["Kategorik (Nominal / Ordinal)", "beda_kat", "Variabel berupa kategori. Nominal: tidak ada urutan (contoh: jenis kelamin, golongan darah). Ordinal: ada urutan/peringkat (contoh: derajat nyeri ringan-sedang-berat, stadium kanker I-IV)."],
+    ["Numerik (Interval / Rasio)", "beda_num", "Variabel berupa angka yang bisa dihitung selisihnya. Interval: tidak punya nol mutlak (contoh: suhu tubuh dalam Celsius). Rasio: punya nol mutlak (contoh: berat badan, kadar hemoglobin, tekanan darah dalam mmHg)."]
+  ]
+},
+hubungan: {
+  label: "Variabel Dependen (Hubungan)",
+  question: "Apa skala ukur variabel dependen Anda?",
+  options: [
+    ["Kategorik (Nominal / Ordinal)", "hub_kat", "Variabel berupa kategori. Nominal: tidak ada urutan (contoh: jenis kelamin, golongan darah). Ordinal: ada urutan/peringkat (contoh: derajat nyeri ringan-sedang-berat, stadium kanker I-IV)."],
+    ["Numerik (Interval / Rasio)", "hub_num", "Variabel berupa angka yang bisa dihitung selisihnya. Interval: tidak punya nol mutlak (contoh: suhu tubuh dalam Celsius). Rasio: punya nol mutlak (contoh: berat badan, kadar hemoglobin, tekanan darah dalam mmHg)."]
+  ]
+},
+prediksi: {
+  label: "Variabel Dependen (Prediksi)",
+  question: "Apa skala ukur variabel dependen Anda?",
+  options: [
+    ["Kategorik (Nominal / Ordinal)", "pred_kat", "Variabel berupa kategori. Nominal: tidak ada urutan (contoh: jenis kelamin, golongan darah). Ordinal: ada urutan/peringkat (contoh: derajat nyeri ringan-sedang-berat, stadium kanker I-IV)."],
+    ["Numerik (Interval / Rasio)", "pred_num", "Variabel berupa angka yang bisa dihitung selisihnya. Interval: tidak punya nol mutlak (contoh: suhu tubuh dalam Celsius). Rasio: punya nol mutlak (contoh: berat badan, kadar hemoglobin, tekanan darah dalam mmHg)."]
+  ]
+},
+beda_kat: {
+  label: "Jumlah Kelompok",
+  question: "Berapa jumlah kelompok yang dibandingkan?",
+  options: [
+    ["2 kelompok", "beda_kat_2", "Variabel independen hanya memiliki dua kategori. Contoh: laki-laki vs perempuan, kelompok intervensi vs kontrol, sebelum vs sesudah."],
+    ["Lebih dari 2 kelompok", "beda_kat_k", "Variabel independen memiliki tiga kategori atau lebih. Contoh: golongan darah (A, B, AB, O), tiga kelompok dosis obat (rendah, sedang, tinggi), empat fakultas berbeda."]
+  ]
+},
+beda_kat_2: {
+  label: "Hubungan Antar Kelompok",
+  question: "Apakah kedua kelompok tersebut berpasangan (paired)?",
+  options: [
+    ["Ya (berpasangan / pre-post)", "mcnemar", "Data berasal dari subjek yang sama yang diukur dua kali (sebelum dan sesudah), atau dari pasangan yang di-matching. Contoh: status hipertensi pasien yang sama sebelum dan sesudah intervensi."],
+    ["Tidak (independen)", "beda_kat_2_indep", "Data berasal dari dua kelompok subjek yang berbeda dan tidak saling terkait. Contoh: membandingkan proporsi anemia antara kelompok ibu hamil trimester I dan kelompok ibu hamil trimester III yang berbeda."]
+  ]
+},
+beda_kat_2_indep: {
+  label: "Expected Count",
+  question: "Apakah semua expected count pada tabel silang \u2265 5?",
+  options: [
+    ["Ya (\u2265 5)", "chisq_beda", "Expected count adalah frekuensi harapan di setiap sel tabel silang. Dihitung otomatis oleh SPSS (lihat output crosstab). Jika semua sel \u2265 5, syarat Chi-Square terpenuhi."],
+    ["Tidak (ada yang < 5)", "fisher", "Jika ada satu atau lebih sel dengan expected count < 5, Chi-Square tidak valid. Biasanya terjadi pada sampel kecil atau kategori yang jarang. SPSS akan menampilkan peringatan pada footnote tabel."]
+  ]
+},
+beda_kat_k: {
+  label: "Hubungan Antar Kelompok",
+  question: "Apakah kelompok-kelompok tersebut berpasangan (pengukuran berulang)?",
+  options: [
+    ["Ya (berpasangan / pengukuran berulang)", "cochran", "Subjek yang sama diukur pada tiga atau lebih kondisi/waktu berbeda dengan hasil dikotom (Ya/Tidak, Lulus/Tidak). Contoh: kelulusan mahasiswa yang sama pada tiga ujian berbeda."],
+    ["Tidak (independen)", "chisq_beda_k", "Tiga atau lebih kelompok subjek yang berbeda dibandingkan. Contoh: membandingkan proporsi kelulusan antara mahasiswa dari empat angkatan yang berbeda."]
+  ]
+},
+beda_num: {
+  label: "Jumlah Kelompok",
+  question: "Berapa jumlah kelompok yang dibandingkan?",
+  options: [
+    ["2 kelompok", "beda_num_2", "Variabel independen hanya memiliki dua kategori. Contoh: laki-laki vs perempuan, kelompok intervensi vs kontrol, sebelum vs sesudah."],
+    ["Lebih dari 2 kelompok", "beda_num_k", "Variabel independen memiliki tiga kategori atau lebih. Contoh: tiga dosis ekstrak (100 mg, 200 mg, 400 mg), empat kelompok perlakuan di laboratorium."]
+  ]
+},
+beda_num_2: {
+  label: "Hubungan Antar Kelompok",
+  question: "Apakah kedua kelompok tersebut berpasangan (paired)?",
+  options: [
+    ["Ya (berpasangan / pre-post)", "beda_num_2_paired", "Data berasal dari subjek yang sama yang diukur dua kali. Contoh: kadar gula darah pasien yang sama sebelum dan sesudah pemberian obat."],
+    ["Tidak (independen)", "beda_num_2_indep", "Data berasal dari dua kelompok subjek yang berbeda. Contoh: membandingkan kadar hemoglobin antara kelompok yang diberi suplemen Fe dan kelompok plasebo."]
+  ]
+},
+beda_num_2_paired: {
+  label: "Distribusi Data",
+  question: "Apakah data berdistribusi normal? (uji Shapiro-Wilk, p > 0,05)",
+  options: [
+    ["Ya (normal)", "paired_t", "Data dianggap normal jika p-value uji Shapiro-Wilk > 0,05. Di SPSS: Analyze > Descriptive Statistics > Explore > centang Normality plots with tests."],
+    ["Tidak (tidak normal)", "wilcoxon", "Data tidak normal jika p-value uji Shapiro-Wilk \u2264 0,05, atau jika data berskala ordinal. Gunakan alternatif non-parametrik."]
+  ]
+},
+beda_num_2_indep: {
+  label: "Distribusi Data",
+  question: "Apakah data berdistribusi normal? (uji Shapiro-Wilk, p > 0,05)",
+  options: [
+    ["Ya (normal)", "indep_t", "Data dianggap normal jika p-value uji Shapiro-Wilk > 0,05. Di SPSS: Analyze > Descriptive Statistics > Explore > centang Normality plots with tests."],
+    ["Tidak (tidak normal)", "mann_whitney", "Data tidak normal jika p-value uji Shapiro-Wilk \u2264 0,05, atau jika data berskala ordinal. Gunakan alternatif non-parametrik."]
+  ]
+},
+beda_num_k: {
+  label: "Hubungan Antar Kelompok",
+  question: "Apakah kelompok-kelompok tersebut berpasangan (pengukuran berulang)?",
+  options: [
+    ["Ya (berpasangan / pengukuran berulang)", "beda_num_k_paired", "Subjek yang sama diukur pada tiga atau lebih waktu/kondisi. Contoh: berat badan tikus yang sama diukur pada hari ke-0, ke-14, dan ke-28."],
+    ["Tidak (independen)", "beda_num_k_indep", "Tiga atau lebih kelompok subjek yang berbeda. Contoh: membandingkan zona hambat bakteri pada empat konsentrasi ekstrak yang berbeda, masing-masing diuji pada cawan yang berbeda."]
+  ]
+},
+beda_num_k_paired: {
+  label: "Distribusi Data",
+  question: "Apakah data berdistribusi normal? (uji Shapiro-Wilk, p > 0,05)",
+  options: [
+    ["Ya (normal)", "rm_anova", "Data dianggap normal jika p-value uji Shapiro-Wilk > 0,05. Di SPSS: Analyze > Descriptive Statistics > Explore > centang Normality plots with tests."],
+    ["Tidak (tidak normal)", "friedman", "Data tidak normal jika p-value uji Shapiro-Wilk \u2264 0,05, atau jika data berskala ordinal. Gunakan alternatif non-parametrik."]
+  ]
+},
+beda_num_k_indep: {
+  label: "Distribusi Data",
+  question: "Apakah data berdistribusi normal? (uji Shapiro-Wilk, p > 0,05)",
+  options: [
+    ["Ya (normal)", "anova", "Data dianggap normal jika p-value uji Shapiro-Wilk > 0,05. Di SPSS: Analyze > Descriptive Statistics > Explore > centang Normality plots with tests."],
+    ["Tidak (tidak normal)", "kruskal", "Data tidak normal jika p-value uji Shapiro-Wilk \u2264 0,05, atau jika data berskala ordinal. Gunakan alternatif non-parametrik."]
+  ]
+},
+hub_kat: {
+  label: "Kedalaman Analisis",
+  question: "Seberapa dalam analisis hubungan yang Anda butuhkan?",
+  options: [
+    ["Cukup tahu ada/tidak hubungan (p-value)", "hub_kat_chi", "Anda hanya perlu mengetahui apakah hubungan antara dua variabel signifikan secara statistik (p < 0,05), tanpa perlu mengetahui seberapa besar efeknya."],
+    ["Ingin tahu besar asosiasi (Odds Ratio / exp(B))", "reglog_hub", "Selain signifikansi, Anda ingin mengetahui seberapa besar risiko/peluang. Odds Ratio (OR) menunjukkan berapa kali lipat peluang outcome terjadi. Contoh: OR = 2,5 artinya kelompok terpapar punya peluang 2,5 kali lebih besar."]
+  ]
+},
+hub_kat_chi: {
+  label: "Expected Count",
+  question: "Apakah semua expected count pada tabel silang \u2265 5?",
+  options: [
+    ["Ya (\u2265 5)", "chisq_hub", "Expected count adalah frekuensi harapan di setiap sel tabel silang. Dihitung otomatis oleh SPSS (lihat output crosstab). Jika semua sel \u2265 5, syarat Chi-Square terpenuhi."],
+    ["Tidak (ada yang < 5)", "fisher_hub", "Jika ada satu atau lebih sel dengan expected count < 5, Chi-Square tidak valid. Biasanya terjadi pada sampel kecil atau kategori yang jarang. SPSS akan menampilkan peringatan pada footnote tabel."]
+  ]
+},
+hub_num: {
+  label: "Distribusi Data",
+  question: "Apakah kedua variabel berdistribusi normal?",
+  options: [
+    ["Ya (normal)", "pearson", "Kedua variabel numerik harus berdistribusi normal (uji Shapiro-Wilk p > 0,05 pada masing-masing variabel). Hubungan juga harus bersifat linear."],
+    ["Tidak (tidak normal / salah satu ordinal)", "spearman", "Jika salah satu atau kedua variabel tidak normal, atau jika salah satu variabel berskala ordinal (contoh: derajat nyeri ringan-sedang-berat yang dikodekan 1-2-3), gunakan korelasi non-parametrik."]
+  ]
+},
+
+// === TERMINAL NODES ===
+mcnemar: { label:"Uji McNemar", result:"Uji McNemar", desc:"Uji non-parametrik untuk membandingkan dua proporsi dari kelompok berpasangan (before-after) pada data kategorik dikotom.", contoh:["Perbedaan Proporsi Pengetahuan (Baik/Kurang) Mahasiswa tentang Pencegahan HIV Sebelum dan Sesudah Penyuluhan di Puskesmas Kecamatan Tebet","Perubahan Status Kepatuhan Cuci Tangan Perawat IGD Sebelum dan Sesudah Pelatihan Hand Hygiene di RS Tipe B Jakarta Selatan","Perbandingan Status Anemia Ibu Hamil Sebelum dan Sesudah Suplementasi Tablet Fe Selama 90 Hari di Puskesmas Pancoran Mas Depok"] },
+chisq_beda: { label:"Uji Chi-Square", result:"Uji Chi-Square", desc:"Uji non-parametrik untuk membandingkan proporsi antar dua kelompok independen pada data kategorik. Syarat: expected count \u2265 5 pada semua sel.", contoh:["Perbedaan Proporsi Kejadian Infeksi Saluran Kemih antara Pasien dengan Kateter Foley dan Kateter Suprapubik di RS Tipe A Bandung","Perbandingan Prevalensi Hipertensi pada Pekerja Shift Malam dan Pekerja Shift Pagi di Pabrik Tekstil Karawang","Perbedaan Proporsi ASI Eksklusif antara Ibu yang Mengikuti Kelas Laktasi dan yang Tidak di Wilayah Kerja Puskesmas Sukmajaya Depok"] },
+fisher: { label:"Uji Fisher Exact", result:"Uji Fisher Exact", desc:"Alternatif Chi-Square ketika expected count < 5. Menghitung probabilitas eksak distribusi frekuensi pada tabel 2\u00d72.", contoh:["Perbedaan Kejadian Reaksi Anafilaksis antara Pasien yang Mendapat Kontras Ionik dan Non-Ionik pada Sampel Kecil (n=30) di Instalasi Radiologi RS Fatmawati","Perbandingan Angka Konversi Sputum BTA pada Pasien TB-MDR yang Mendapat Regimen Jangka Pendek vs Jangka Panjang di RS Rujukan TB Surabaya (n=24)","Perbedaan Kejadian Trombositopenia pada Neonatus dari Ibu Preeklamsia Berat dan Ibu Eklamsia di NICU RS Tipe B Semarang (n=18)"] },
+cochran: { label:"Uji Cochran Q", result:"Uji Cochran Q", desc:"Uji non-parametrik untuk membandingkan proporsi dari lebih dari dua pengukuran berulang pada data dikotom. Merupakan perluasan McNemar untuk >2 kondisi.", contoh:["Perbedaan Proporsi Kelulusan Mahasiswa Kedokteran pada Ujian Blok Kardiovaskular, Respirasi, dan Gastrointestinal di FK Universitas X","Perbandingan Tingkat Kepatuhan Kontrol Pasien DM Tipe 2 pada Kunjungan Bulan ke-1, ke-3, dan ke-6 di Puskesmas Kecamatan Jatinegara","Perbedaan Ketuntasan Imunisasi Bayi pada Imunisasi BCG, DPT-1, dan Campak di Posyandu Kelurahan Cililitan Jakarta Timur"] },
+chisq_beda_k: { label:"Uji Chi-Square", result:"Uji Chi-Square", desc:"Uji non-parametrik untuk membandingkan proporsi antar lebih dari dua kelompok independen pada data kategorik.", contoh:["Perbedaan Prevalensi Gangguan Tidur pada Mahasiswa Fakultas Kedokteran, Farmasi, dan Kesehatan Masyarakat Universitas X","Perbandingan Status Gizi Balita (Normal/Kurang/Buruk) di Tiga Kelurahan dengan Tingkat Pendapatan Berbeda di Kota Bogor","Perbedaan Proporsi Keberhasilan Pengobatan TB antara Pasien Kategori I, II, dan Kategori Anak di RS Paru Cirebon"] },
+paired_t: { label:"Paired T-Test", result:"Paired T-Test (Uji T Berpasangan)", desc:"Uji parametrik untuk membandingkan rerata dua pengukuran berpasangan pada data numerik yang berdistribusi normal.", contoh:["Perbedaan Rerata Tekanan Darah Sistolik Sebelum dan Sesudah Pemberian Jus Mentimun Selama 7 Hari pada Lansia Hipertensi di Posyandu Lansia Kelurahan Cipinang Melayu","Perbandingan Kadar Glukosa Darah Puasa Pre dan Post Intervensi Diet Mediterania Selama 4 Minggu pada Pasien DM Tipe 2 di Klinik Pratama Bekasi","Perbedaan Rerata Skor Kecemasan (HARS) Pasien Pre-Operasi Katarak Sebelum dan Sesudah Edukasi Audiovisual di RS Mata Cicendo Bandung"] },
+wilcoxon: { label:"Uji Wilcoxon", result:"Uji Wilcoxon Signed-Rank", desc:"Alternatif non-parametrik Paired T-Test. Digunakan ketika data berpasangan tidak berdistribusi normal.", contoh:["Perbedaan Skor Nyeri (VAS) Pasien Osteoarthritis Lutut Sebelum dan Sesudah Terapi Kompres Jahe Hangat Selama 2 Minggu di Puskesmas Kramat Jati","Perbandingan Skor Depresi (PHQ-9) Lansia Sebelum dan Sesudah Program Terapi Reminiscence Selama 8 Minggu di Panti Werdha Kota Tangerang","Perbedaan Jumlah Koloni Bakteri pada Permukaan Meja Operasi Sebelum dan Sesudah Desinfeksi dengan Klorheksidin di Kamar Bedah RS Tipe C Depok"] },
+indep_t: { label:"Independent T-Test", result:"Independent T-Test (Uji T Tidak Berpasangan)", desc:"Uji parametrik untuk membandingkan rerata dua kelompok independen pada data numerik yang berdistribusi normal.", contoh:["Perbedaan Rerata Kadar Hemoglobin antara Ibu Hamil Trimester III yang Mendapat Suplementasi Fe-Folat dan Fe Saja di Puskesmas Cipayung Jakarta Timur","Perbandingan Rerata Lama Rawat Inap Pasien Pneumonia Komunitas yang Mendapat Levofloxacin dan Ceftriaxone di RS Tipe B Tangerang","Perbedaan Rerata Berat Badan Lahir antara Bayi dari Ibu dengan Anemia dan Ibu Tanpa Anemia di RS Bersalin Kota Medan"] },
+mann_whitney: { label:"Uji Mann-Whitney", result:"Uji Mann-Whitney U", desc:"Alternatif non-parametrik Independent T-Test. Digunakan ketika data dua kelompok independen tidak berdistribusi normal.", contoh:["Perbedaan Skor Kualitas Hidup (WHOQOL-BREF) antara Pasien Hemodialisis dan Pasien CAPD di Unit Dialisis RS Tipe A Yogyakarta","Perbandingan Lama Penyembuhan Luka Pasca Sirkumsisi dengan Teknik Klem dan Dorsumsisi pada Anak Usia 6-12 Tahun di Klinik Kecamatan Cilandak","Perbedaan Skor Derajat Kerusakan Histopatologi Hepar antara Tikus Kontrol dan Kelompok Induksi Parasetamol Dosis Toksik di Laboratorium Farmakologi Universitas X"] },
+rm_anova: { label:"Repeated Measures ANOVA", result:"Repeated Measures ANOVA", desc:"Uji parametrik untuk membandingkan rerata dari tiga atau lebih pengukuran berulang pada subjek yang sama. Data harus berdistribusi normal.", contoh:["Perbedaan Rerata Tekanan Intraokular Pasien Glaukoma pada Minggu ke-0, ke-4, dan ke-8 Terapi Timolol di Poliklinik Mata RS Tipe A Makassar","Perbandingan Kadar Kortisol Saliva Mahasiswa Kedokteran pada Fase Pre-Ujian, Saat Ujian, dan Post-Ujian Blok Neurologi di Universitas X","Perbedaan Rerata Berat Badan Tikus Wistar pada Hari ke-0, ke-14, dan ke-28 Pemberian Diet Tinggi Fruktosa"] },
+friedman: { label:"Uji Friedman", result:"Uji Friedman", desc:"Alternatif non-parametrik Repeated Measures ANOVA. Untuk membandingkan tiga atau lebih pengukuran berulang yang tidak berdistribusi normal.", contoh:["Perbedaan Skor Nyeri (NRS) Pasien Pasca Seksio Sesarea pada Jam ke-6, ke-12, dan ke-24 di Ruang Nifas RS Tipe B Palembang","Perbandingan Skor Kepuasan Pasien Rawat Jalan terhadap Pelayanan Pendaftaran, Pemeriksaan, dan Farmasi di Puskesmas Kecamatan Matraman Jakarta Timur","Perbedaan Derajat Inflamasi Histopatologi Mukosa Lambung Tikus pada Pengamatan Hari ke-7, ke-14, dan ke-21 Pasca Induksi Aspirin"] },
+anova: { label:"Uji One-Way ANOVA", result:"Uji One-Way ANOVA", desc:"Uji parametrik untuk membandingkan rerata tiga atau lebih kelompok independen. Data harus berdistribusi normal dan homogen (uji Levene).", contoh:["Perbedaan Rerata Diameter Zona Hambat Ekstrak Etanol Daun Kemangi terhadap Escherichia coli pada Konsentrasi 25%, 50%, 75%, dan 100%","Perbandingan Rerata Kadar MDA Serum Tikus Sprague Dawley pada Kelompok Kontrol, Dosis 250 mg/kgBB, dan Dosis 500 mg/kgBB Ekstrak Temulawak","Perbedaan Rerata Skor Pengetahuan Gizi Seimbang Siswa SMP yang Mendapat Edukasi dengan Metode Ceramah, Video, dan Permainan Kartu di Kota Tangerang Selatan"] },
+kruskal: { label:"Uji Kruskal-Wallis", result:"Uji Kruskal-Wallis", desc:"Alternatif non-parametrik One-Way ANOVA. Untuk membandingkan tiga atau lebih kelompok independen dengan data yang tidak berdistribusi normal atau berskala ordinal.", contoh:["Perbedaan Skor Derajat Kerusakan Histopatologi Tubulus Ginjal (Skala 0-4) antar Lima Kelompok Perlakuan Ekstrak Herbal pada Tikus Model Nefrotoksik","Perbandingan Tingkat Kepuasan Pasien (Skala Likert 1-5) terhadap Pelayanan di Empat Puskesmas Kecamatan di Kota Bekasi","Perbedaan Skor Motivasi Belajar Mahasiswa Kedokteran Tingkat 1, 3, dan 5 di Universitas X dengan Distribusi Data Tidak Normal"] },
+chisq_hub: { label:"Uji Chi-Square", result:"Uji Chi-Square (Hubungan)", desc:"Digunakan untuk menguji ada tidaknya hubungan antara dua variabel kategorik. Hanya menghasilkan p-value tanpa ukuran besar efek.", contoh:["Hubungan antara Kebiasaan Sarapan (Ya/Tidak) dengan Konsentrasi Belajar (Baik/Kurang) pada Siswa SMA di Kecamatan Kebayoran Baru Jakarta Selatan","Hubungan Status Imunisasi Campak (Lengkap/Tidak) dengan Kejadian Campak pada Balita di Wilayah Kerja Puskesmas Kecamatan Cakung Jakarta Timur","Hubungan Tingkat Pendidikan Ibu (Rendah/Menengah/Tinggi) dengan Pemilihan Metode Kontrasepsi (Hormonal/Non-Hormonal) di Puskesmas Kecamatan Sawah Besar Jakarta Pusat"] },
+fisher_hub: { label:"Uji Fisher Exact", result:"Uji Fisher Exact (Hubungan)", desc:"Alternatif Chi-Square untuk menguji hubungan dua variabel kategorik ketika expected count < 5.", contoh:["Hubungan Polimorfisme Gen NAT2 (Asetilator Cepat/Lambat) dengan Hepatotoksisitas Isoniazid pada Pasien TB di RS Rujukan Kota Semarang (n=28)","Hubungan Riwayat Kontak Serumah dengan Kejadian Kusta pada Populasi Kecil di Desa Endemis Kabupaten Sampang Madura (n=22)","Hubungan Jenis Persalinan (Spontan/Seksio) dengan Kejadian Asfiksia Neonatorum pada Bayi Prematur di NICU RS Tipe C Kota Cimahi (n=19)"] },
+reglog_hub: { label:"Regresi Logistik", result:"Regresi Logistik Sederhana (Ukuran Asosiasi)", desc:"Digunakan ketika ingin mengetahui besar asosiasi (Odds Ratio) antara variabel independen dengan variabel dependen kategorik dikotom. Menghasilkan exp(B) sebagai estimasi OR.", contoh:["Besar Risiko Paparan Asap Rokok di Rumah terhadap Kejadian ISPA pada Balita di Kelurahan Duren Sawit Jakarta Timur: Analisis Odds Ratio","Hubungan Riwayat Diabetes Gestasional dengan Kejadian Makrosomia: Estimasi Odds Ratio pada Ibu Bersalin di RS Tipe B Kota Surabaya","Besar Asosiasi antara Obesitas Sentral dan Kejadian Sindrom Metabolik pada Pegawai Pabrik di Kawasan Industri Cikarang: Analisis exp(B)"] },
+pearson: { label:"Korelasi Pearson", result:"Uji Korelasi Pearson", desc:"Uji parametrik untuk mengukur kekuatan dan arah hubungan linear antara dua variabel numerik yang berdistribusi normal. Menghasilkan koefisien r (-1 sampai +1).", contoh:["Korelasi antara Indeks Massa Tubuh dengan Tekanan Darah Sistolik pada Pekerja Pabrik Garmen Usia 20-50 Tahun di Kabupaten Purwakarta","Hubungan antara Durasi Tidur (Jam) dengan Kadar Kortisol Pagi Hari pada Mahasiswa Tingkat Akhir di Universitas X","Korelasi antara Asupan Kalori Harian dengan Lingkar Pinggang pada Pasien Rawat Jalan Poli Gizi RS Tipe B Jakarta Timur"] },
+spearman: { label:"Korelasi Spearman", result:"Uji Korelasi Spearman", desc:"Alternatif non-parametrik Korelasi Pearson. Digunakan ketika data tidak berdistribusi normal atau salah satu variabel berskala ordinal. Menghasilkan koefisien rho.", contoh:["Korelasi antara Tingkat Stres (Ringan/Sedang/Berat) dengan Kualitas Tidur pada Residen Bedah di RS Pendidikan Kota Surabaya","Hubungan antara Derajat Keparahan Akne Vulgaris dengan Skor Kualitas Hidup Dermatologi (DLQI) pada Remaja di Klinik Kulit Kota Malang","Korelasi antara Skor Kepatuhan Minum Obat (MMAS-8) dengan Skor Kontrol Asma (ACT) pada Pasien Asma Dewasa di Poliklinik Paru RS Tipe B Denpasar"] },
+pred_kat: { label:"Regresi Logistik", result:"Regresi Logistik Sederhana (Prediksi)", desc:"Model prediksi untuk variabel dependen kategorik dikotom. Menghasilkan koefisien B, exp(B) sebagai Odds Ratio, dan kemampuan prediksi model.", contoh:["Faktor Prediktor Kejadian Sepsis Neonatorum Berdasarkan Berat Lahir, Usia Gestasi, dan Jenis Persalinan di NICU RS Tipe A Kota Padang","Model Prediksi Kelulusan Ujian Kompetensi Kedokteran Berdasarkan IPK Kumulatif, Skor Try Out Nasional, dan Keikutsertaan Bimbingan Belajar pada Mahasiswa FK Universitas X","Prediksi Kejadian Drop Out Pengobatan TB Berdasarkan Jarak Rumah ke Fasyankes, Status Pekerjaan, dan Ketersediaan PMO di Kota Pontianak"] },
+pred_num: { label:"Regresi Linear", result:"Regresi Linear Sederhana (Prediksi)", desc:"Model prediksi untuk variabel dependen numerik kontinu. Menghasilkan persamaan Y = a + bX, koefisien determinasi (R\u00B2), dan signifikansi model.", contoh:["Prediksi Kadar Hemoglobin Ibu Hamil Trimester III Berdasarkan Asupan Zat Besi Harian di Puskesmas Kecamatan Pasar Minggu Jakarta Selatan","Model Prediksi Lama Rawat Inap Pasien Demam Berdarah Dengue Berdasarkan Kadar Trombosit Saat Admisi di RS Tipe B Kota Semarang","Prediksi Skor Fungsi Kognitif (MoCA-INA) Lansia Berdasarkan Durasi Aktivitas Fisik Mingguan di Posyandu Lansia Kecamatan Menteng Jakarta Pusat"] }
+};
+
+// === APP STATE ===
+let path = ["root"];
+
+function render() {
+  const id = path[path.length - 1];
+  const node = N[id];
+  const bc = document.getElementById("breadcrumb");
+  const main = document.getElementById("main");
+
+  // Breadcrumb
+  if (path.length <= 1) { bc.innerHTML = ""; }
+  else {
+    bc.innerHTML = path.map((p, i) => {
+      const isLast = i === path.length - 1;
+      const sep = i > 0 ? '<span class="bc-sep">\u25B8</span>' : '';
+      const cls = isLast ? 'bc-item active' : 'bc-item';
+      const click = isLast ? '' : ` onclick="goBack(${i})"`;
+      return `${sep}<span class="${cls}"${click}>${N[p].label}</span>`;
+    }).join('');
+  }
+
+  // Result
+  if (node.result) {
+    main.innerHTML = `
+      <div class="result-card">
+        <div class="r-label">Rekomendasi Uji Statistik</div>
+        <div class="r-name">${node.result}</div>
+        <div class="r-desc">${node.desc}</div>
+        <div class="contoh-title">Contoh Judul Penelitian yang Relevan</div>
+        ${node.contoh.map((c,i) => `<div class="contoh-item"><span class="contoh-num">${i+1}.</span> ${c}</div>`).join('')}
+      </div>
+      <button class="reset-btn" onclick="reset()">\u21BA Mulai Ulang</button>`;
+    return;
+  }
+
+  // Question
+  main.innerHTML = `
+    <div class="question-card">
+      <div class="q-label">${node.label}</div>
+      <div class="q-text">${node.question}</div>
+      ${node.options.map(o => `
+        <button class="option-btn" onclick="pick('${o[1]}')">
+          ${o[0]}
+          ${o[2] ? `<span class="option-hint">${o[2]}</span>` : ''}
+        </button>`).join('')}
+    </div>`;
+}
+
+function pick(id) { path.push(id); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+function goBack(i) { path = path.slice(0, i + 1); render(); }
+function reset() { path = ["root"]; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+render();
+</script>
+</body>
+</html>
